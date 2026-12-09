@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1b2b">
+<meta name="description" content="高一互動 3D 虛擬實驗室：函數波產生器與示波器的介面介紹、操作實例、李賽氏圖形、語音導覽與小測驗。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="訊號實驗室">
+<title>電子訊號實驗室：函數波產生器與示波器</title>
+<meta name="claude:search" content="互動 3D 虛擬實驗室，教高一學生使用函數波產生器與示波器。可旋轉縮放教室場景、點擊儀器旋鈕與按鍵操作，觀看波形、觸發、耦合與李賽氏圖形，並有語音導覽、人物對話與小測驗。類似虛擬物理實驗、電子學模擬器。">
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--bg:#0f1b2b;--panel:rgba(250,252,255,.94);--ink:#14243a;--sub:#4d6077;--acc:#2a6fd6;--acc2:#ffb020;--ok:#1f9d55;--no:#d23c3c;--r:14px;--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:var(--f);color:var(--ink);background:#dfe8ef;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none;cursor:grab}
+button{font:inherit;cursor:pointer;border:1px solid #c9d4e2;background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px;transition:.15s}
+button:hover{border-color:var(--acc)}button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.on{background:#e7f0ff;border-color:var(--acc);color:#123f8c;font-weight:700}
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal));background:linear-gradient(180deg,rgba(15,27,43,.92),rgba(15,27,43,.72));color:#fff;z-index:20;flex-wrap:wrap}
+#top h1{font-size:18px;margin:0 8px 0 0;white-space:nowrap;letter-spacing:.5px}#top h1 small{font-weight:500;opacity:.75;font-size:13px;margin-left:6px}
+#top .sp{flex:1}#top button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25);min-height:36px;padding:6px 10px;font-size:14px}
+#top button.on{background:rgba(77,216,255,.25);border-color:#4dd8ff;color:#fff}
+.panel{position:fixed;z-index:15;background:var(--panel);backdrop-filter:blur(8px);border-radius:var(--r);box-shadow:0 10px 30px rgba(10,30,60,.25);display:none;flex-direction:column;overflow:hidden}
+.panel.open{display:flex}
+#lessonPanel{left:calc(12px + var(--sal));top:calc(64px + var(--sat));bottom:calc(76px + var(--sab));width:370px}
+#ctrlPanel{right:calc(12px + var(--sar));top:calc(64px + var(--sat));width:340px;max-height:calc(100% - 140px - var(--sat) - var(--sab))}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e2e8f0;background:#f3f7fc}
+.ph h2{font-size:16px;margin:0;flex:1}.ph button{min-height:32px;padding:4px 10px;font-size:13px}
+#lessonList{overflow:auto;max-height:36%;padding:6px 8px;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+#lessonList.collapsed{display:none}
+.lgrp{font-size:12px;font-weight:800;color:var(--sub);margin:8px 4px 4px;letter-spacing:1px}
+.litem{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:none;background:transparent;padding:7px 8px;min-height:36px;font-size:14px}
+.litem span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e4ebf4;font-size:12px;font-weight:800;flex-shrink:0}
+.litem.cur{background:#e7f0ff;font-weight:700}.litem.cur span{background:var(--acc);color:#fff}.litem.done span{background:var(--ok);color:#fff}
+#lessonCard{padding:12px 14px;overflow:auto;flex:1}
+.lhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lhead h3{font-size:17px;margin:0;flex:1 1 100%}.lch{font-size:12px;background:#fff1d6;color:#8a5a00;padding:2px 8px;border-radius:20px;font-weight:700}.lprog{font-size:12px;color:var(--sub);margin-left:auto}
+.lhead .lprog{order:-1}
+.ltext{font-size:16px;line-height:1.75;margin:10px 0}
+.lnav{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:linear-gradient(180deg,rgba(250,252,255,0),var(--panel) 30%);padding-top:10px}.lnav .primary{flex:1}
+.qopts{display:flex;flex-direction:column;gap:6px}.qopts button{text-align:left}
+.qopts button.right{background:#e3f6ea;border-color:var(--ok);font-weight:700}.qopts button.wrong{background:#fde8e8;border-color:var(--no)}
+.qexp{font-size:14.5px;line-height:1.6;margin-top:8px}.qexp.ok{color:#166b3b}.qexp.no{color:#a12a2a}
+.qitem{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:10px 0;background:#fff}.qitem p{margin:0 0 8px;font-size:15px;line-height:1.6}
+.qscore{font-weight:800;color:var(--acc);margin:8px 0}
+.chal{background:#fff7e6;border:1px solid #ffd58a;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chal input{width:110px;font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid #c9d4e2}
+.tabs{display:flex;gap:6px;padding:8px 10px 0}.tabs button{flex:1;min-height:36px}
+.cbody{overflow:auto;padding:6px 10px 12px}
+.crow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+.clab{width:64px;font-size:13px;font-weight:700;color:var(--sub);flex-shrink:0}
+.citems{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.chip{min-height:34px;padding:5px 9px;font-size:13.5px}.chip small{opacity:.75;font-size:12px}
+.step{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:nowrap}.step output{flex:1;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;background:#0b1f33;color:#bfe3ff;border-radius:8px;padding:6px 2px;font-size:14px;min-width:64px}
+.sm{min-height:34px;min-width:32px;padding:4px 6px;font-size:13px}
+#hiddenNote{display:none;font-size:12.5px;color:#8a5a00;background:#fff7e6;padding:6px 10px;margin:6px 10px 0;border-radius:8px}
+#camBar{position:fixed;left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);display:flex;gap:6px;z-index:16;background:rgba(15,27,43,.78);padding:6px;border-radius:14px;max-width:calc(100% - 16px);overflow-x:auto}
+#camBar button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2);white-space:nowrap;font-size:14px;min-height:38px}
+#camBar button.home{background:var(--acc2);color:#1a1200;border-color:var(--acc2);font-weight:800}
+#subtitle{position:fixed;left:50%;bottom:calc(72px + var(--sab));transform:translateX(-50%);max-width:min(760px,calc(100% - 24px));background:rgba(8,16,28,.86);color:#fff;font-size:17px;line-height:1.6;padding:10px 16px;border-radius:12px;z-index:14;opacity:0;pointer-events:none;transition:.25s}
+#subtitle.show{opacity:1}#subtitle b{color:#ffd166}
+#bubble{position:fixed;z-index:13;transform:translate(-50%,-100%);background:#fff;color:#123;padding:8px 12px;border-radius:14px;font-size:14px;max-width:240px;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s}
+#bubble.show{opacity:1}#bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+#tip{position:fixed;z-index:30;background:#14243a;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0}#tip.show{opacity:1}
+#popover{position:fixed;z-index:25;width:320px;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:12px 14px;display:none;border:2px solid #4dd8ff}
+#popover.show{display:block}#popover h4{margin:0 28px 6px 0;font-size:16px}#popover p{font-size:14px;line-height:1.6;margin:6px 0 10px;color:#334}
+.pval{font-weight:800;font-size:20px;background:#0b1f33;color:#bfe3ff;border-radius:8px;padding:6px 10px;display:inline-block;font-variant-numeric:tabular-nums}
+.pctl{display:flex;gap:6px;flex-wrap:wrap}.pctl button{flex:1;min-height:44px}
+.pclose{position:absolute;right:8px;top:8px;min-height:30px;padding:2px 8px;border:none}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#14243a;color:#fff;padding:8px 14px;border-radius:10px;z-index:40;opacity:0;transition:.25s;pointer-events:none;font-size:14px;max-width:90%}#toast.show{opacity:1}
+#start,#help{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,680px);justify-content:center;align-content:center;overflow:auto;background:radial-gradient(circle at 30% 20%,#1d3a5f,#0b1422 70%);color:#fff;padding:16px}
+#start.hide{display:none}#help{display:none;background:rgba(8,16,28,.7)}#help.show{display:grid}
+.card{max-width:640px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px 26px;backdrop-filter:blur(6px)}
+#help .card{background:#fff;color:var(--ink)}
+.card h1{margin:0 0 6px;font-size:28px}.card h1 span{color:#ffd166}.card p,.card li{line-height:1.75;font-size:16px}
+.wave{height:60px;margin:6px 0 10px}.card .primary{font-size:18px;padding:12px 26px;min-height:52px;background:#ffb020;border-color:#ffb020;color:#1a1200;font-weight:800}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tagline span{font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px}
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:#fff}.rate input{width:80px}
+.mbtn{display:none}
+/* ---------- RWD ---------- */
+/* 平板／小筆電：面板縮窄 */
+@media (max-width:1200px) and (min-width:901px){
+ #lessonPanel{width:320px}#ctrlPanel{width:300px}.ltext{font-size:15px}
+ #top h1 small{display:none}
+}
+/* 手機直向與小平板：面板改為底部抽屜 */
+@media (max-width:900px){
+ #top{padding-top:calc(6px + var(--sat));padding-bottom:6px;gap:6px}
+ #top h1{font-size:15px}#top h1 small{display:none}
+ .mbtn{display:inline-block}
+ .hide-m{display:none}
+ #lessonPanel,#ctrlPanel{left:calc(6px + var(--sal));right:calc(6px + var(--sar));width:auto;top:auto;bottom:calc(62px + var(--sab));height:52vh;height:52dvh;max-height:none}
+ #subtitle{bottom:auto;top:calc(104px + var(--sat));font-size:15px}
+ #popover{left:calc(6px + var(--sal))!important;right:calc(6px + var(--sar));width:auto;top:auto!important;bottom:calc(62px + var(--sab))}
+ .ltext{font-size:15.5px}
+ #camBar{bottom:calc(6px + var(--sab));left:calc(6px + var(--sal));right:calc(6px + var(--sar));transform:none;max-width:none}
+ .card{padding:18px}.card h1{font-size:23px}
+}
+/* 超窄螢幕 */
+@media (max-width:380px){
+ #top button{font-size:13px;padding:5px 8px}#top h1{font-size:14px}
+ .clab{width:56px;font-size:12px}.step output{min-width:56px;font-size:13px}
+ #camBar button{font-size:13px;padding:6px 9px}
+}
+/* 手機橫向（高度很矮）：面板改為左側抽屜，畫面留在右側 */
+@media (max-height:520px) and (orientation:landscape){
+ #top{flex-wrap:nowrap;padding-top:calc(4px + var(--sat));padding-bottom:4px}
+ #top button{min-height:32px;padding:4px 8px;font-size:13px}
+ .mbtn{display:inline-block}.hide-m{display:none}
+ #lessonPanel,#ctrlPanel{left:calc(6px + var(--sal));right:auto;width:min(46vw,420px);top:calc(48px + var(--sat));bottom:calc(54px + var(--sab));height:auto;max-height:none}
+ #lessonList{max-height:30%}.ltext{font-size:14.5px;line-height:1.6;margin:6px 0}
+ #camBar{left:auto;right:calc(6px + var(--sar));bottom:calc(4px + var(--sab));transform:none;max-width:calc(54vw - 12px);padding:4px}
+ #camBar button{min-height:32px;font-size:13px}
+ #subtitle{top:auto;bottom:calc(50px + var(--sab));left:auto;right:calc(8px + var(--sar));transform:none;max-width:52vw;font-size:14px}
+ #popover{left:auto!important;right:calc(6px + var(--sar));width:min(48vw,340px);top:calc(48px + var(--sat))!important;bottom:auto}
+ #start .card,#help .card{padding:14px 18px}#start p{margin:6px 0}
+}
+#installBtn{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<header id="top">
+  <h1>⚡ 電子訊號實驗室<small>函數波產生器 × 示波器</small></h1>
+  <button id="lessonTgl" class="mbtn">📘 教學</button>
+  <button id="ctrlTgl" class="mbtn">🎛 控制</button>
+  <span class="sp"></span>
+  <button id="voiceBtn" class="on" title="語音導覽開關">🗣 語音開</button>
+  <label class="rate hide-m">語速<input id="rate" type="range" min="0.7" max="1.5" step="0.1" value="1"><span id="rateV">1.0×</span></label>
+  <button id="spkBtn" title="用喇叭聽 CH1 訊號">🎧 訊號聲音</button>
+  <button id="labelBtn" class="on hide-m" title="顯示/隱藏名稱標籤">🏷 標籤</button>
+  <button id="installBtn" title="安裝到裝置，可離線使用">📲 安裝</button>
+  <button id="helpBtn" title="操作說明">❓</button>
+</header>
+
+<section id="lessonPanel" class="panel" aria-label="教學導覽">
+  <div class="ph"><h2>📘 教學導覽</h2><button id="listTgl">單元列表</button><button id="autoBtn">⏯ 自動播放：關</button></div>
+  <nav id="lessonList"></nav>
+  <div id="lessonCard"></div>
+</section>
+
+<section id="ctrlPanel" class="panel" aria-label="儀器控制">
+  <div class="ph"><h2>🎛 儀器控制</h2><button id="resetBtn">↺ 重設</button></div>
+  <div class="tabs"><button data-tab="gen" class="on">函數波產生器</button><button data-tab="scope">示波器</button></div>
+  <div id="hiddenNote">🔒 挑戰中：CH2 頻率已隱藏</div>
+  <div class="cbody"><div id="ctrl-gen"></div><div id="ctrl-scope" hidden></div></div>
+</section>
+
+<nav id="camBar" aria-label="視角">
+  <button id="homeBtn" class="home">🏠 回到全景</button>
+  <button data-cam="bench">實驗桌</button>
+  <button data-cam="gen">產生器</button>
+  <button data-cam="scope">示波器</button>
+  <button data-cam="screen">螢幕特寫</button>
+  <button data-cam="teacher">老師</button>
+  <button data-cam="students">同學</button>
+  <button data-cam="board">黑板</button>
+  <button data-cam="side">側桌</button>
+</nav>
+<div id="subtitle" role="status" aria-live="polite"></div>
+<div id="bubble"></div>
+<div id="tip"></div>
+<div id="popover" role="dialog" aria-label="零件操作"></div>
+<div id="toast" role="status"></div>
+
+<div id="start">
+  <div class="card">
+    <h1>⚡ 電子訊號實驗室</h1>
+    <p style="margin:0;font-size:18px">函數波產生器與示波器 <span style="color:#ffd166">互動 3D 教學</span>（高一）</p>
+    <svg class="wave" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q37.5 -10 75 30 T150 30 T225 30 T300 30 T375 30 T450 30 T525 30 T600 30" fill="none" stroke="#ffe14d" stroke-width="3"/><path d="M0 30 Q75 70 150 30 T300 30 T450 30 T600 30" fill="none" stroke="#4dd8ff" stroke-width="3"/></svg>
+    <div class="tagline"><span>介面介紹</span><span>量週期與頻率</span><span>量電壓</span><span>四種波形與聲音</span><span>觸發</span><span>耦合</span><span>李賽氏圖形</span><span>挑戰與測驗</span></div>
+    <p>🖱 電腦：拖曳旋轉、滾輪縮放、右鍵平移<br>👆 手機：單指旋轉、雙指縮放<br>🔘 點儀器上的旋鈕和按鍵操作，點人物可以對話</p>
+    <p style="font-size:14px;opacity:.8">建議開啟聲音以聆聽語音導覽。</p>
+    <button id="startBtn" class="primary">進入實驗室 ▶</button>
+  </div>
+</div>
+<div id="help" role="dialog" aria-label="操作說明">
+  <div class="card">
+    <h2 style="margin-top:0">操作說明</h2>
+    <ul>
+      <li><b>旋轉視角</b>：滑鼠拖曳／單指滑動；<b>縮放</b>：滾輪／雙指捏合；<b>平移</b>：右鍵拖曳／雙指拖曳。</li>
+      <li>下方按鈕可快速切換視角，<b>🏠 回到全景</b> 回到整個實驗室。</li>
+      <li>點儀器上的<b>旋鈕或按鍵</b>，會跳出操作面板（旋鈕可長按連續調整）。右側「儀器控制」面板也能操作所有功能。</li>
+      <li>點<b>老師</b>聽小提醒；點<b>同學</b>會聽到常見問題與老師的解答。</li>
+      <li>🎧 訊號聲音：用喇叭播放 CH1 訊號（20 Hz～18 kHz）。請先調小音量。</li>
+      <li><b>安裝成 App（PWA）</b>：Android／電腦版 Chrome、Edge 按「📲 安裝」或網址列的安裝圖示；iPhone／iPad 用 Safari 按「分享 → 加入主畫面」。安裝後可離線使用。</li>
+      <li>模型說明：產生器與示波器皆為理想儀器（無雜訊、無頻寬限制）；示波器時間與真實時間同步，李賽氏圖形會依實際頻率差轉動。</li>
+    </ul>
+    <button id="helpClose" class="primary" style="background:var(--acc);border-color:var(--acc);color:#fff">知道了</button>
+  </div>
+</div>
+<script>/*__APP__*/</script>
+</body>
+</html>
